@@ -1,0 +1,13 @@
+# Floors that `make eval` enforces. CI fails when a measurement falls below one.
+# Set below the current measurement, not at it. Never lower one to make a build pass.
+
+minimum:
+  precision: 0.90
+  recall: 0.90
+  abstention_precision: 0.90
+
+maximum:
+  # Zero, and not negotiable: a value asserted where the document states none.
+  fabrications: 0
+
+# Measured but not gated: offsets are relocated by matching the quoted text back in.

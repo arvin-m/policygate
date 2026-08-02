@@ -22,3 +22,7 @@ jobs:
 
       - name: Lint, typecheck, and test
         run: make check
+
+      # Runs against committed fixtures. Fails below the floors in evaluation/thresholds.yaml.
+      - name: Evaluate extraction quality
+        run: make eval
