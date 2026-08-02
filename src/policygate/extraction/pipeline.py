@@ -6,16 +6,42 @@ import json
 import logging
 import time
 from decimal import Decimal
+from typing import Any
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
 
 from policygate.extraction.prompt import build_prompt
 from policygate.extraction.verify import CONFIDENCE_FLOOR, Verification, verify_field
 from policygate.parsing.document import Document
 from policygate.providers.base import ModelProvider, ModelRequest, ProviderError, TokenUsage
-from policygate.schema import ContractExtraction, extraction_json_schema
+from policygate.schema import (
+    ContractExtraction,
+    Unknown,
+    UnknownReason,
+    extraction_json_schema,
+    unknown,
+)
 
 logger = logging.getLogger("policygate.extraction")
+
+_FIELD_ADAPTERS: dict[str, TypeAdapter[Any]] = {
+    name: TypeAdapter(info.annotation) for name, info in ContractExtraction.model_fields.items()
+}
+
+
+def _field_or_malformed(name: str, payload: Any) -> Any:
+    """Validate one field, or demote just that field."""
+    if payload is None:
+        return unknown(UnknownReason.MALFORMED, note=f"{name} was absent from the model output")
+
+    try:
+        return _FIELD_ADAPTERS[name].validate_python(payload)
+    except ValidationError as error:
+        first = error.errors()[0]
+        return unknown(
+            UnknownReason.MALFORMED,
+            note=f"{'.'.join(str(p) for p in first['loc'])}: {first['msg']}",
+        )
 
 
 class ExtractionError(RuntimeError):
@@ -43,6 +69,7 @@ class ExtractionReport(BaseModel):
             Verification.UNVERIFIED,
             Verification.LOW_CONFIDENCE,
             Verification.EMPTY_QUOTE,
+            Verification.MALFORMED,
         }
         return tuple(
             name for name, outcome in sorted(self.verification.items()) if outcome in demoted
@@ -58,7 +85,7 @@ def extract(
     document: Document,
     provider: ModelProvider,
     confidence_floor: float = CONFIDENCE_FLOOR,
-    max_tokens: int = 4096,
+    max_tokens: int = 8192,
 ) -> ExtractionReport:
     request = ModelRequest(
         prompt=build_prompt(document),
@@ -72,21 +99,32 @@ def extract(
     duration_ms = int((time.perf_counter() - started) * 1000)
 
     try:
-        proposed = ContractExtraction.model_validate_json(response.content)
-    except ValidationError as error:
+        payload = json.loads(response.content)
+    except json.JSONDecodeError as error:
         # The schema should make this impossible; if it happens the provider is not constraining.
         raise ExtractionError(
-            f"{document.source_name}: model output did not satisfy the extraction schema. "
+            f"{document.source_name}: model output was not JSON at all. "
             f"This means the provider did not constrain decoding. {error}"
         ) from None
+
+    if not isinstance(payload, dict):
+        raise ExtractionError(
+            f"{document.source_name}: model output was {type(payload).__name__}, not an object. "
+            f"This means the provider did not constrain decoding."
+        )
 
     verified: dict[str, object] = {}
     outcomes: dict[str, Verification] = {}
 
     for name in ContractExtraction.model_fields:
-        field, outcome = verify_field(getattr(proposed, name), document, confidence_floor)
+        proposed = _field_or_malformed(name, payload.get(name))
+        field, outcome = verify_field(proposed, document, confidence_floor)
         verified[name] = field
-        outcomes[name] = outcome
+        outcomes[name] = (
+            Verification.MALFORMED
+            if isinstance(proposed, Unknown) and proposed.reason is UnknownReason.MALFORMED
+            else outcome
+        )
 
     report = ExtractionReport(
         source_name=document.source_name,

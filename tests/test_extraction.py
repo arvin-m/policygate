@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -341,10 +342,87 @@ def test_extraction_is_repeatable_under_the_recorded_provider(
     assert first.verification == second.verification
 
 
-def test_output_that_does_not_satisfy_the_schema_is_a_named_failure(document: Document) -> None:
+def test_output_that_is_not_json_at_all_is_a_named_failure(document: Document) -> None:
     """If this fires, the provider is not constraining decoding, and guessing would be worse."""
     with pytest.raises(ExtractionError, match="did not constrain decoding"):
-        extract(document, ScriptedProvider('{"counterparty": "just a string"}'))
+        extract(document, ScriptedProvider("I could not find the terms."))
+
+
+def test_output_that_is_not_an_object_is_a_named_failure(document: Document) -> None:
+    with pytest.raises(ExtractionError, match="not an object"):
+        extract(document, ScriptedProvider('["counterparty"]'))
+
+
+def test_one_unparseable_value_costs_that_field_and_no_other(document: Document) -> None:
+    """A contract writes ten million as `10,000,000`, and models copy what they read."""
+    malformed = {
+        "liability_cap": {
+            "status": "known",
+            "value": {"amount": "not a number at all", "currency": "USD"},
+            "quote": "USD 2,000,000",
+            "evidence": {"start": 0, "end": 13},
+            "confidence": 0.95,
+        }
+    }
+    report = extract(document, ScriptedProvider(model_output(document, overrides=malformed)))
+
+    assert report.verification["liability_cap"] is Verification.MALFORMED
+    field = report.extraction.liability_cap
+    assert isinstance(field, Unknown)
+    assert field.reason is UnknownReason.MALFORMED
+    assert report.needs_review
+
+    # Everything else survived.
+    assert isinstance(report.extraction.counterparty, Known)
+    assert report.verification["payment_terms_days"] is Verification.EXACT
+
+
+def test_thousands_separators_are_accepted_where_the_reading_is_unambiguous(
+    document: Document,
+) -> None:
+    quote = QUOTES["liability_cap"]
+    start = document.text.index(quote)
+    grouped: dict[str, Any] = {
+        "liability_cap": {
+            "status": "known",
+            "value": {"amount": "2,000,000", "currency": "USD"},
+            "quote": quote,
+            "evidence": {"start": start, "end": start + len(quote)},
+            "confidence": 0.95,
+        }
+    }
+    report = extract(document, ScriptedProvider(model_output(document, overrides=grouped)))
+
+    field = report.extraction.liability_cap
+    assert isinstance(field, Known)
+    assert field.value.amount == Decimal("2000000")
+
+
+def test_an_amount_whose_convention_is_ambiguous_is_refused(document: Document) -> None:
+    """`10.000,50` is ten thousand or ten depending on the reader, so it is not guessed at."""
+    ambiguous = {
+        "liability_cap": {
+            "status": "known",
+            "value": {"amount": "10.000,50", "currency": "EUR"},
+            "quote": "USD 2,000,000",
+            "evidence": {"start": 0, "end": 13},
+            "confidence": 0.95,
+        }
+    }
+    report = extract(document, ScriptedProvider(model_output(document, overrides=ambiguous)))
+    assert report.verification["liability_cap"] is Verification.MALFORMED
+
+
+def test_a_field_absent_from_the_model_output_is_demoted_not_fatal(document: Document) -> None:
+    payload = json.loads(model_output(document))
+    del payload["governing_law"]
+
+    report = extract(document, ScriptedProvider(json.dumps(payload)))
+
+    assert report.verification["governing_law"] is Verification.MALFORMED
+    field = report.extraction.governing_law
+    assert isinstance(field, Unknown)
+    assert field.note is not None and "absent" in field.note
 
 
 # --- logging -----------------------------------------------------------------------------
