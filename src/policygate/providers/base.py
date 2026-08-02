@@ -39,7 +39,8 @@ class ModelRequest(BaseModel):
     prompt: str
     json_schema: dict[str, Any]
     document_checksum: str
-    max_tokens: int = 4096
+    max_tokens: int = 8192
+    """Generous, because constrained decoding bills far more than the visible output."""
 
 
 class ModelResponse(BaseModel):

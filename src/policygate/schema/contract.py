@@ -2,17 +2,30 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, WithJsonSchema
+from pydantic import BaseModel, BeforeValidator, ConfigDict, WithJsonSchema
 
 from policygate.schema.fields import Field
 
-DecimalAmount = Annotated[Decimal, WithJsonSchema({"type": "string"})]
+_GROUPED_DIGITS = re.compile(r"^\d{1,3}(,\d{3})+(\.\d+)?$")
+
+
+def _strip_grouping(value: Any) -> Any:
+    """Accept `10,000,000` for ten million, and only where that reading is unambiguous."""
+    if isinstance(value, str) and _GROUPED_DIGITS.match(value.strip()):
+        return value.strip().replace(",", "")
+    return value
+
+
+DecimalAmount = Annotated[
+    Decimal, BeforeValidator(_strip_grouping), WithJsonSchema({"type": "string"})
+]
 """A decimal carried as a JSON string."""
 
 
@@ -71,19 +84,25 @@ FIELD_KINDS: Mapping[str, FieldKind] = {
 }
 
 
-def _forbid_extra_properties(node: Any) -> Any:
-    """Set `additionalProperties: false` on every object in the schema."""
+def _for_constrained_decoder(node: Any) -> Any:
+    """Rewrite the schema into the subset constrained decoders actually accept."""
     if isinstance(node, dict):
-        updated = {key: _forbid_extra_properties(value) for key, value in node.items()}
+        updated = {
+            key: _for_constrained_decoder(value)
+            for key, value in node.items()
+            if key != "discriminator"
+        }
+        if "oneOf" in updated:
+            updated["anyOf"] = updated.pop("oneOf")
         if updated.get("type") == "object":
             updated["additionalProperties"] = False
         return updated
     if isinstance(node, list):
-        return [_forbid_extra_properties(item) for item in node]
+        return [_for_constrained_decoder(item) for item in node]
     return node
 
 
 def extraction_json_schema() -> dict[str, Any]:
     """The schema handed to a constrained decoder as the required output shape."""
-    schema: dict[str, Any] = _forbid_extra_properties(ContractExtraction.model_json_schema())
+    schema: dict[str, Any] = _for_constrained_decoder(ContractExtraction.model_json_schema())
     return schema

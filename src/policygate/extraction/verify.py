@@ -27,6 +27,9 @@ class Verification(StrEnum):
     EMPTY_QUOTE = "empty_quote"
     """A value arrived with no supporting text at all. The field was demoted."""
 
+    MALFORMED = "malformed"
+    """The value was in a shape the field cannot hold. The field was demoted."""
+
     ABSENT = "absent"
     """The model reported the field as unknown. Nothing to verify."""
 

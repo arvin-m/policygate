@@ -27,9 +27,12 @@ unknown with a reason. These rules decide which:
 
 Values:
 
+- `counterparty` is the external organisation the agreement is with: the supplier, vendor,
+  provider, or agency. Where one party buys and the other supplies, report the one that supplies.
 - Dates use ISO format, YYYY-MM-DD.
 - `payment_terms_days` is the number of days, as an integer.
-- `liability_cap` needs both the amount and the currency it is denominated in.
+- `liability_cap` needs both the amount and the currency it is denominated in. Write the amount
+  as plain digits with no thousands separators: 10000000, not 10,000,000.
 - `auto_renewal` is true only where the agreement renews without a positive act by a party.
 - `data_processing_clause` is true where the agreement incorporates written data processing
   terms. A statement that no such terms are required is `false`, not unknown: the document has

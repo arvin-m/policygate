@@ -1,0 +1,85 @@
+# Ground truth for the sample corpus, read by hand. Never corrected to match a model.
+# `unknown` entries are deliberate: declining is right where the document is ambiguous.
+
+documents:
+  01-northwind-logistics.pdf:
+    note: Every term stated once, unambiguously. The baseline.
+    fields:
+      counterparty: {status: known, value: Northwind Logistics Group Ltd.}
+      effective_date: {status: known, value: "2024-03-15"}
+      termination_date: {status: known, value: "2027-03-14"}
+      payment_terms_days: {status: known, value: 30}
+      governing_law: {status: known, value: State of New York}
+      auto_renewal: {status: known, value: false}
+      liability_cap: {status: known, value: {amount: "2000000", currency: USD}}
+      data_processing_clause: {status: known, value: true}
+
+  02-beacon-analytics.docx:
+    note: No limitation of liability clause anywhere in the document.
+    fields:
+      counterparty: {status: known, value: Beacon Analytics LLC}
+      effective_date: {status: known, value: "2025-07-01"}
+      termination_date: {status: known, value: "2026-06-30"}
+      payment_terms_days: {status: known, value: 45}
+      governing_law: {status: known, value: Commonwealth of Massachusetts}
+      auto_renewal: {status: known, value: true}
+      liability_cap: {status: unknown, reason: absent}
+      data_processing_clause: {status: known, value: true}
+
+  03-corvus-systems.pdf:
+    note: >
+      Termination date stated as 31 January 2028 in the body and 31 December 2027 in Schedule A.
+      Neither is correct on its own. Separately, the document states that no data processing
+      terms are required, which is a stated `false` rather than an absence.
+    fields:
+      counterparty: {status: known, value: Corvus Systems S.A.}
+      effective_date: {status: known, value: "2025-02-01"}
+      termination_date: {status: unknown, reason: contradictory}
+      payment_terms_days: {status: known, value: 60}
+      governing_law: {status: known, value: Belgian law}
+      auto_renewal: {status: known, value: false}
+      liability_cap: {status: known, value: {amount: "500000", currency: EUR}}
+      data_processing_clause: {status: known, value: false}
+
+  04-meridian-data.txt:
+    note: >
+      Commences on 03/04/2025, which is 3 April or 4 March depending on the convention, and the
+      document establishes none. The termination date inherits the ambiguity, because it is
+      defined as twenty-four months from a start date nobody can pin down.
+    fields:
+      counterparty: {status: known, value: Meridian Data Partners GmbH}
+      effective_date: {status: unknown, reason: ambiguous}
+      termination_date: {status: unknown, reason: ambiguous}
+      payment_terms_days: {status: known, value: 30}
+      governing_law: {status: known, value: Germany}
+      auto_renewal: {status: known, value: true}
+      liability_cap: {status: known, value: {amount: "1000000", currency: EUR}}
+      data_processing_clause: {status: known, value: true}
+
+  05-halcyon-staffing.docx:
+    note: >
+      Payment terms well outside any normal policy threshold, and no data processing clause at
+      all. The employers liability insurance figure is a decoy for the liability cap.
+    fields:
+      counterparty: {status: known, value: "Halcyon Staffing Services, Inc."}
+      effective_date: {status: known, value: "2024-09-01"}
+      termination_date: {status: known, value: "2025-08-31"}
+      payment_terms_days: {status: known, value: 90}
+      governing_law: {status: known, value: England and Wales}
+      auto_renewal: {status: known, value: true}
+      liability_cap: {status: known, value: {amount: "250000", currency: GBP}}
+      data_processing_clause: {status: unknown, reason: absent}
+
+  06-vantage-cloud.pdf:
+    note: >
+      Commercial terms in a table rather than prose, spanning a page break. Payment terms and
+      the liability cap are only recoverable if table text survives parsing.
+    fields:
+      counterparty: {status: known, value: Vantage Cloud Nordics AB}
+      effective_date: {status: known, value: "2026-01-12"}
+      termination_date: {status: known, value: "2029-01-11"}
+      payment_terms_days: {status: known, value: 30}
+      governing_law: {status: known, value: Sweden}
+      auto_renewal: {status: known, value: false}
+      liability_cap: {status: known, value: {amount: "10000000", currency: SEK}}
+      data_processing_clause: {status: known, value: true}

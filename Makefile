@@ -1,4 +1,4 @@
-.PHONY: install lint fmt typecheck test check
+.PHONY: install lint fmt typecheck test check eval
 
 install:
 	uv sync
@@ -18,3 +18,6 @@ test:
 	uv run pytest
 
 check: lint typecheck test
+
+eval:
+	uv run python scripts/evaluate.py

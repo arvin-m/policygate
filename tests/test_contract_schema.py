@@ -90,12 +90,43 @@ def test_every_object_forbids_properties_nobody_will_read() -> None:
         assert definition["additionalProperties"] is False, definition.get("title")
 
 
-def test_the_constrained_schema_differs_from_the_model_only_by_that() -> None:
+def test_the_schema_uses_anyof_and_never_oneof() -> None:
+    """The API rejects `oneOf` outright: "Schema type 'oneOf' is not supported"."""
+    rendered = json.dumps(extraction_json_schema())
+
+    assert "oneOf" not in rendered
+    assert "anyOf" in rendered
+
+
+def test_the_discriminator_annotation_is_dropped() -> None:
+    """An OpenAPI extension, not JSON Schema. It constrains nothing a decoder could enforce."""
+    assert "discriminator" not in json.dumps(extraction_json_schema())
+
+
+def test_switching_oneof_to_anyof_loses_nothing() -> None:
+    """Safe only because the branches are disjoint: `status` is a different const in each."""
+    definitions = ContractExtraction.model_json_schema()["$defs"]
+    branches = [name for name in definitions if name.startswith("Known_")] + ["Unknown"]
+
+    statuses = [definitions[name]["properties"]["status"]["const"] for name in branches]
+    known = [status for status in statuses if status == "known"]
+    assert set(statuses) == {"known", "unknown"}
+    assert len(known) == len(branches) - 1, "more than one branch could match a single value"
+
+
+def test_the_constrained_schema_differs_from_the_model_only_by_decoder_shaping() -> None:
     """Keeps decoder-specific shaping visible instead of letting the two quietly diverge."""
 
     def strip(node: Any) -> Any:
         if isinstance(node, dict):
-            return {k: strip(v) for k, v in node.items() if k != "additionalProperties"}
+            cleaned = {
+                key: strip(value)
+                for key, value in node.items()
+                if key not in {"additionalProperties", "discriminator"}
+            }
+            if "oneOf" in cleaned:
+                cleaned["anyOf"] = cleaned.pop("oneOf")
+            return cleaned
         if isinstance(node, list):
             return [strip(item) for item in node]
         return node
