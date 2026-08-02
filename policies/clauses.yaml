@@ -1,0 +1,68 @@
+# SYNTHETIC policy corpus. Invented clauses, not real regulatory guidance.
+# Rules cite these so a finding can show the text it enforces.
+
+clauses:
+  - id: fin.payment-terms
+    title: Supplier payment periods
+    text: >
+      Payment periods agreed with suppliers shall not exceed the maximum invoice settlement
+      period set by the finance function. Longer payment terms transfer working capital risk to
+      the supplier and require documented approval before the agreement is signed.
+
+  - id: fin.liability-cap
+    title: Minimum limitation of liability
+    text: >
+      Every agreement shall include an aggregate limitation of liability at or above the minimum
+      cover level for its currency. An agreement that states no cap at all leaves exposure
+      unbounded and shall not be approved without an explicit written exception.
+
+  - id: fin.currency-exposure
+    title: Contracting currency
+    text: >
+      Commitments denominated in a currency outside the approved list require treasury review,
+      because the exposure cannot be netted against existing positions.
+
+  - id: legal.governing-law
+    title: Approved governing law
+    text: >
+      Agreements shall be governed by the law of an approved jurisdiction. Jurisdictions outside
+      the approved list require legal review before signature, as enforcement routes and
+      limitation periods differ materially.
+
+  - id: legal.auto-renewal
+    title: Automatic renewal
+    text: >
+      Agreements that renew automatically shall be identified before signature so the notice
+      period can be diarised. An unmanaged automatic renewal commits the organisation to a
+      further term without a fresh commercial review.
+
+  - id: legal.definite-term
+    title: Definite termination date
+    text: >
+      Every agreement shall state a definite date on which its term ends. An agreement whose end
+      date cannot be established from its own text cannot be tracked to expiry.
+
+  - id: legal.notice-period
+    title: Notice periods
+    text: >
+      Notice periods shall be recorded against the agreement so that a decision to renew or exit
+      is taken deliberately rather than by default.
+
+  - id: dp.processing-terms
+    title: Data processing terms
+    text: >
+      Where a counterparty processes personal data on the organisation's behalf, the agreement
+      shall incorporate written data processing terms covering subject matter, duration, nature
+      and purpose of processing, and the obligations of the processor.
+
+  - id: dp.sub-processors
+    title: Sub-processor authorisation
+    text: >
+      A processor shall not engage a sub-processor without prior written authorisation, and the
+      agreement shall say so explicitly.
+
+  - id: ops.service-levels
+    title: Service level commitments
+    text: >
+      Agreements for operational services shall state measurable availability commitments and the
+      remedy available when a commitment is missed.
