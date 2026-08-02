@@ -1,0 +1,47 @@
+SYNTHETIC SAMPLE - not a real agreement. Generated for testing.
+
+MASTER SERVICES AGREEMENT
+
+This Master Services Agreement (the "Agreement") is entered into by and between
+Aurora Platform Holdings, Inc. ("Customer") and Northwind Logistics Group Ltd.
+("Supplier").
+
+1. TERM
+
+1.1 This Agreement takes effect on 15 March 2024 (the "Effective Date") and
+continues until 14 March 2027 unless terminated earlier in accordance with
+Section 6.
+
+1.2 This Agreement shall not renew automatically. Any extension of the term
+requires a written amendment signed by both parties.
+
+2. CHARGES AND PAYMENT
+
+2.1 Supplier shall invoice Customer monthly in arrears.
+
+2.2 Customer shall pay each undisputed invoice within thirty (30) days of the
+invoice date.
+
+2.3 Late payments accrue interest at 1.5% per month.
+
+3. LIMITATION OF LIABILITY
+
+3.1 Except in respect of death or personal injury caused by negligence, the
+total aggregate liability of either party arising out of or in connection with
+this Agreement shall not exceed USD 2,000,000.
+
+4. DATA PROTECTION
+
+4.1 Where Supplier processes personal data on behalf of Customer, the parties
+shall comply with the data processing terms set out in Schedule C, which forms
+part of this Agreement.
+
+5. GOVERNING LAW
+
+5.1 This Agreement and any dispute arising out of it are governed by the laws of
+the State of New York.
+
+6. TERMINATION
+
+6.1 Either party may terminate this Agreement for material breach on sixty (60)
+days written notice.

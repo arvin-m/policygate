@@ -1,0 +1,48 @@
+SYNTHETIC SAMPLE - not a real agreement. Generated for testing.
+
+SOFTWARE SUBSCRIPTION AGREEMENT
+
+Between: Aurora Platform Holdings, Inc. ("Customer")
+And: Beacon Analytics LLC ("Vendor")
+
+1. COMMENCEMENT
+
+1.1 The subscription commences on 1 July 2025 and expires on 30 June 2026.
+
+1.2 On expiry the subscription renews automatically for successive twelve (12)
+month periods unless either party gives written notice of non-renewal at least
+ninety (90) days before the then-current expiry date.
+
+2. FEES
+
+2.1 Subscription fees are invoiced annually in advance.
+
+2.2 Payment is due within forty-five (45) days of receipt of a valid invoice.
+
+3. WARRANTIES
+
+3.1 Vendor warrants that the software will perform substantially in accordance
+with the published documentation.
+
+3.2 Vendor does not warrant that operation of the software will be
+uninterrupted or error-free.
+
+4. CONFIDENTIALITY
+
+4.1 Each party shall keep confidential all information disclosed by the other
+party that is designated as confidential or that would reasonably be understood
+to be confidential.
+
+5. DATA PROTECTION
+
+5.1 Vendor acts as a processor in respect of personal data supplied by Customer
+and shall process such data only on documented instructions from Customer.
+
+6. GOVERNING LAW
+
+6.1 This Agreement is governed by the laws of the Commonwealth of
+Massachusetts.
+
+7. NOTICES
+
+7.1 Notices must be sent to the addresses set out in the Order Form.
