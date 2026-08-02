@@ -1,0 +1,33 @@
+SYNTHETIC SAMPLE - not a real agreement. Generated for testing.
+
+DATA SERVICES AGREEMENT
+
+Aurora Platform Holdings, Inc. ("Client") and Meridian Data Partners GmbH
+("Provider") agree as follows.
+
+1. TERM
+
+1.1 This Agreement commences on 03/04/2025 and continues for a period of
+twenty-four (24) months from that date.
+
+2. INVOICING
+
+2.1 Provider invoices monthly. Client shall pay within thirty (30) days.
+
+3. LIABILITY
+
+3.1 Provider's total liability is capped at EUR 1,000,000 in aggregate.
+
+4. RENEWAL
+
+4.1 Following the initial term this Agreement renews automatically on an annual
+basis unless terminated on ninety (90) days notice.
+
+5. DATA PROCESSING
+
+5.1 The data processing addendum at Annex 1 applies to all personal data
+processed by Provider on Client's behalf.
+
+6. GOVERNING LAW
+
+6.1 This Agreement is governed by the laws of Germany.

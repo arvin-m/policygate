@@ -1,0 +1,40 @@
+SYNTHETIC SAMPLE - not a real agreement. Generated for testing.
+
+EQUIPMENT SUPPLY AGREEMENT
+
+Parties: Aurora Platform Holdings, Inc. ("Buyer") and Corvus Systems S.A.
+("Seller").
+
+1. DURATION
+
+1.1 This Agreement is effective from 1 February 2025 and shall remain in force
+until 31 January 2028.
+
+2. PAYMENT
+
+2.1 Buyer shall settle all invoices within sixty (60) days of the invoice date.
+
+3. LIABILITY
+
+3.1 Seller's aggregate liability under this Agreement is limited to EUR 500,000.
+
+4. DATA PROTECTION
+
+4.1 The parties acknowledge that no personal data is exchanged under this
+Agreement and that no data processing terms are therefore required.
+
+5. GOVERNING LAW
+
+5.1 This Agreement is governed by Belgian law.
+
+6. RENEWAL
+
+6.1 This Agreement does not renew automatically.
+
+SCHEDULE A - COMMERCIAL TERMS
+
+A.1 Term: this Agreement expires on 31 December 2027.
+
+A.2 Payment terms: net sixty (60) days.
+
+A.3 Delivery: DDP Buyer's premises.

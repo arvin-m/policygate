@@ -1,0 +1,64 @@
+SYNTHETIC SAMPLE - not a real agreement. Generated for testing.
+
+CLOUD SERVICES FRAMEWORK AGREEMENT
+
+Aurora Platform Holdings, Inc. ("Customer")
+Vantage Cloud Nordics AB ("Supplier")
+
+1. STRUCTURE
+
+1.1 This framework agreement governs all Service Orders placed by Customer.
+
+1.2 In the event of conflict, the terms of this framework agreement prevail
+over any Service Order.
+
+2. TERM
+
+2.1 This Agreement takes effect on 12 January 2026.
+
+2.2 This Agreement continues in force until 11 January 2029.
+
+2.3 This Agreement does not renew automatically.
+
+3. SERVICE LEVELS
+
+3.1 Supplier shall maintain monthly availability of at least 99.9% measured
+across each calendar month.
+
+3.2 Service credits are Customer's sole remedy for failure to meet the
+availability target.
+
+4. COMMERCIAL TERMS
+
+The following commercial terms apply to all Service Orders.
+
+Item | Value
+Payment terms | Net 30 days from invoice date
+Invoicing frequency | Monthly in arrears
+Currency | SEK
+Liability cap | SEK 10,000,000
+Price review | Annually, capped at CPI
+
+---PAGE---
+
+5. DATA PROTECTION
+
+5.1 Supplier processes personal data as a processor on Customer's documented
+instructions.
+
+5.2 The data processing agreement at Appendix 2 forms part of this Agreement
+and sets out the subject matter, duration, nature and purpose of processing.
+
+5.3 Supplier shall not engage a sub-processor without Customer's prior written
+authorisation.
+
+6. GOVERNING LAW AND JURISDICTION
+
+6.1 This Agreement is governed by the laws of Sweden.
+
+6.2 The courts of Stockholm have exclusive jurisdiction over any dispute
+arising out of this Agreement.
+
+7. SIGNATURES
+
+Signed for and on behalf of the parties by their authorised representatives.
