@@ -80,6 +80,29 @@ def test_all_contract_fields_are_required() -> None:
     assert set(schema["required"]) == set(ContractExtraction.model_fields)
 
 
+def test_every_object_forbids_properties_nobody_will_read() -> None:
+    """Strict decoders require this before they will constrain an object at all."""
+    schema = extraction_json_schema()
+
+    objects = [schema] + [d for d in schema["$defs"].values() if d.get("type") == "object"]
+    assert objects
+    for definition in objects:
+        assert definition["additionalProperties"] is False, definition.get("title")
+
+
+def test_the_constrained_schema_differs_from_the_model_only_by_that() -> None:
+    """Keeps decoder-specific shaping visible instead of letting the two quietly diverge."""
+
+    def strip(node: Any) -> Any:
+        if isinstance(node, dict):
+            return {k: strip(v) for k, v in node.items() if k != "additionalProperties"}
+        if isinstance(node, list):
+            return [strip(item) for item in node]
+        return node
+
+    assert strip(extraction_json_schema()) == strip(ContractExtraction.model_json_schema())
+
+
 def test_money_amount_is_a_plain_string_in_the_schema() -> None:
     """Pydantic's default Decimal schema uses a negative lookahead many decoders cannot compile."""
     schema = extraction_json_schema()

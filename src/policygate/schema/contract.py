@@ -71,6 +71,19 @@ FIELD_KINDS: Mapping[str, FieldKind] = {
 }
 
 
+def _forbid_extra_properties(node: Any) -> Any:
+    """Set `additionalProperties: false` on every object in the schema."""
+    if isinstance(node, dict):
+        updated = {key: _forbid_extra_properties(value) for key, value in node.items()}
+        if updated.get("type") == "object":
+            updated["additionalProperties"] = False
+        return updated
+    if isinstance(node, list):
+        return [_forbid_extra_properties(item) for item in node]
+    return node
+
+
 def extraction_json_schema() -> dict[str, Any]:
     """The schema handed to a constrained decoder as the required output shape."""
-    return ContractExtraction.model_json_schema()
+    schema: dict[str, Any] = _forbid_extra_properties(ContractExtraction.model_json_schema())
+    return schema
