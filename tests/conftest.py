@@ -1,3 +1,4 @@
+import socket
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -10,6 +11,25 @@ from policygate.schema import ContractExtraction, Known, Money, Span, UnknownRea
 from policygate.schema.fields import known
 
 CONTRACTS = Path(__file__).resolve().parent.parent / "samples" / "contracts"
+
+CREDENTIAL_VARS = ("ANTHROPIC_API_KEY", "OLLAMA_HOST", "POLICYGATE_MODEL_PROVIDER")
+
+
+@pytest.fixture(autouse=True)
+def offline_and_unauthenticated(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Make "the suite runs offline with no credentials" enforced rather than asserted."""
+
+    def refuse(*args: object, **kwargs: object) -> None:
+        raise RuntimeError(
+            "the test suite opened a network connection. Tests must run offline: inject a "
+            "transport or a fake client instead of reaching a real service."
+        )
+
+    monkeypatch.setattr(socket, "socket", refuse)
+    monkeypatch.setattr(socket, "create_connection", refuse)
+
+    for name in CREDENTIAL_VARS:
+        monkeypatch.delenv(name, raising=False)
 
 
 @pytest.fixture
