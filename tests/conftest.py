@@ -4,7 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from policygate.schema import ContractExtraction, Money, Span, UnknownReason, unknown
+from policygate.parsing import Document, parse
+from policygate.policy import ClauseIndex, PolicyPack, load_clauses, load_pack
+from policygate.schema import ContractExtraction, Known, Money, Span, UnknownReason, unknown
 from policygate.schema.fields import known
 
 CONTRACTS = Path(__file__).resolve().parent.parent / "samples" / "contracts"
@@ -35,3 +37,67 @@ def sample_extraction() -> ContractExtraction:
 
 def money(amount: str, currency: str) -> Money:
     return Money(amount=Decimal(amount), currency=currency)
+
+
+POLICIES = Path(__file__).resolve().parent.parent / "policies"
+
+
+@pytest.fixture
+def clauses() -> ClauseIndex:
+    return load_clauses(POLICIES / "clauses.yaml")
+
+
+@pytest.fixture
+def standard_pack() -> PolicyPack:
+    return load_pack(POLICIES / "packs" / "standard.yaml")
+
+
+@pytest.fixture
+def conservative_pack() -> PolicyPack:
+    return load_pack(POLICIES / "packs" / "conservative.yaml")
+
+
+def quoted[V](document: Document, quote: str, value: V, confidence: float = 0.95) -> Known[V]:
+    """Build a field whose span really does point at `quote` in `document`."""
+    start = document.text.index(quote)
+    return known(value, Span(start=start, end=start + len(quote)), confidence)
+
+
+@pytest.fixture
+def northwind() -> tuple[Document, ContractExtraction]:
+    """A contract that satisfies the baseline policy on every field."""
+    document = parse(CONTRACTS / "01-northwind-logistics.pdf")
+    extraction = ContractExtraction(
+        counterparty=quoted(
+            document, "Northwind Logistics Group Ltd.", "Northwind Logistics Group Ltd."
+        ),
+        effective_date=quoted(document, "15 March 2024", date(2024, 3, 15)),
+        termination_date=quoted(document, "14 March 2027", date(2027, 3, 14)),
+        payment_terms_days=quoted(document, "thirty (30) days", 30),
+        governing_law=quoted(document, "State of New York", "State of New York"),
+        auto_renewal=quoted(document, "shall not renew automatically", False),
+        liability_cap=quoted(document, "USD 2,000,000", money("2000000", "USD")),
+        data_processing_clause=quoted(
+            document, "data processing terms set out in Schedule C", True
+        ),
+    )
+    return document, extraction
+
+
+@pytest.fixture
+def beacon() -> tuple[Document, ContractExtraction]:
+    """A contract with no liability clause at all, and terms the two packs disagree about."""
+    document = parse(CONTRACTS / "02-beacon-analytics.docx")
+    extraction = ContractExtraction(
+        counterparty=quoted(document, "Beacon Analytics LLC", "Beacon Analytics LLC"),
+        effective_date=quoted(document, "1 July 2025", date(2025, 7, 1)),
+        termination_date=quoted(document, "30 June 2026", date(2026, 6, 30)),
+        payment_terms_days=quoted(document, "forty-five (45) days", 45),
+        governing_law=quoted(
+            document, "Commonwealth of\nMassachusetts", "Commonwealth of Massachusetts"
+        ),
+        auto_renewal=quoted(document, "renews automatically", True),
+        liability_cap=unknown(UnknownReason.ABSENT, note="no limitation of liability clause"),
+        data_processing_clause=quoted(document, "acts as a processor", True),
+    )
+    return document, extraction
