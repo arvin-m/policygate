@@ -1,0 +1,86 @@
+# SYNTHETIC policy pack. Invented thresholds.
+# Same fields as `standard`, stricter: 30-day terms, double cover, auto-renewal and DPA fail.
+
+id: conservative
+version: "1.0.0"
+description: Tightened commercial policy for regulated counterparties.
+
+rules:
+  - id: payment-terms-within-limit
+    description: Payment terms must be 30 days or fewer.
+    severity: high
+    clause: fin.payment-terms
+    when:
+      field: payment_terms_days
+      op: at_most
+      value: 30
+    unknown: review
+
+  - id: liability-cap-present-and-adequate
+    description: A limitation of liability must exist and meet the raised minimum for its currency.
+    severity: critical
+    clause: fin.liability-cap
+    when:
+      field: liability_cap
+      op: at_least
+      value:
+        USD: 2000000
+        EUR: 1800000
+        GBP: 1600000
+        SEK: 18000000
+    unknown: fail
+
+  - id: governing-law-approved
+    description: Governing law must be one of the two jurisdictions with in-house coverage.
+    severity: high
+    clause: legal.governing-law
+    when:
+      field: governing_law
+      op: one_of
+      value:
+        - State of New York
+        - England and Wales
+    unknown: review
+
+  - id: automatic-renewal-prohibited
+    description: Automatic renewal is not permitted.
+    severity: high
+    clause: legal.auto-renewal
+    when:
+      field: auto_renewal
+      op: equals
+      value: false
+    unknown: fail
+
+  - id: termination-date-established
+    description: The agreement must state a termination date that can be established from its text.
+    severity: high
+    clause: legal.definite-term
+    when:
+      field: termination_date
+      op: exists
+    unknown: fail
+
+  - id: data-processing-terms-incorporated
+    description: Written data processing terms must be incorporated where personal data is processed.
+    severity: critical
+    clause: dp.processing-terms
+    when:
+      field: data_processing_clause
+      op: equals
+      value: true
+    unknown: fail
+
+  # An agreement that renews automatically must also state its end date.
+  - id: renewal-has-a-tracked-end-date
+    description: An automatically renewing agreement must state a definite termination date.
+    severity: medium
+    clause: legal.notice-period
+    when:
+      any_of:
+        - field: auto_renewal
+          op: equals
+          value: false
+        - field: termination_date
+          op: exists
+    unknown: review

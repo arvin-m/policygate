@@ -8,6 +8,7 @@ dependencies = [
     "pydantic>=2.9",
     "pypdf>=5.1",
     "python-docx>=1.1",
+    "pyyaml>=6.0",
 ]
 
 [dependency-groups]
@@ -16,6 +17,7 @@ dev = [
     "mypy>=1.13",
     "pytest>=8.3",
     "ruff>=0.8",
+    "types-pyyaml>=6.0.12.20260724",
 ]
 
 [build-system]

@@ -1,0 +1,78 @@
+# SYNTHETIC policy pack. Invented thresholds.
+# Each rule states the condition that must be TRUE. `unknown` is mandatory: no safe default.
+
+id: standard
+version: "1.0.0"
+description: Baseline commercial policy. Escalates what it cannot read to a person.
+
+rules:
+  - id: payment-terms-within-limit
+    description: Payment terms must be 60 days or fewer.
+    severity: medium
+    clause: fin.payment-terms
+    when:
+      field: payment_terms_days
+      op: at_most
+      value: 60
+    unknown: review
+
+  - id: liability-cap-present-and-adequate
+    description: A limitation of liability must exist and meet the minimum for its currency.
+    severity: high
+    clause: fin.liability-cap
+    when:
+      field: liability_cap
+      op: at_least
+      value:
+        USD: 1000000
+        EUR: 900000
+        GBP: 800000
+        SEK: 9000000
+    unknown: review
+
+  - id: governing-law-approved
+    description: Governing law must be an approved jurisdiction.
+    severity: medium
+    clause: legal.governing-law
+    when:
+      field: governing_law
+      op: one_of
+      value:
+        - State of New York
+        - Commonwealth of Massachusetts
+        - England and Wales
+        - Germany
+        - Sweden
+        - Belgian
+    unknown: review
+
+  - id: automatic-renewal-identified
+    description: Automatic renewal is permitted but must be reviewed before signature.
+    severity: low
+    clause: legal.auto-renewal
+    when:
+      field: auto_renewal
+      op: equals
+      value: false
+    on_violation: review
+    unknown: review
+
+  - id: termination-date-established
+    description: The agreement must state a termination date that can be established from its text.
+    severity: medium
+    clause: legal.definite-term
+    when:
+      field: termination_date
+      op: exists
+    unknown: review
+
+  # Cited by query rather than by id, resolving clause text through the citation index.
+  - id: data-processing-terms-incorporated
+    description: Written data processing terms must be incorporated where personal data is processed.
+    severity: high
+    clause: written data processing terms subject matter duration nature purpose processor
+    when:
+      field: data_processing_clause
+      op: equals
+      value: true
+    unknown: review
