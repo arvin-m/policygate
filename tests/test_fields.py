@@ -38,7 +38,7 @@ def test_confidence_outside_the_unit_interval_is_rejected() -> None:
     span = Span(start=0, end=7)
     for bad in (-0.01, 1.01):
         with pytest.raises(ValidationError):
-            known("Payment", span, bad)
+            known("Payment", "Payment", span, bad)
 
 
 def test_unknown_carries_a_reason() -> None:
@@ -53,6 +53,6 @@ def test_unknown_requires_a_reason() -> None:
 
 
 def test_fields_are_immutable() -> None:
-    field = known("Acme Ltd", Span(start=0, end=7), 0.9)
+    field = known("Acme Ltd", "Acme Ltd", Span(start=0, end=7), 0.9)
     with pytest.raises(ValidationError):
         field.value = "Other Ltd"

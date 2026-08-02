@@ -79,6 +79,7 @@ class Known[V](BaseModel):
 
     status: Literal["known"]
     value: V
+    quote: str
     evidence: Span
     confidence: float
 
@@ -103,5 +104,7 @@ def unknown(reason: UnknownReason, note: str | None = None) -> Unknown:
     return Unknown(status="unknown", reason=reason, note=note)
 
 
-def known[V](value: V, evidence: Span, confidence: float) -> Known[V]:
-    return Known[V](status="known", value=value, evidence=evidence, confidence=confidence)
+def known[V](value: V, quote: str, evidence: Span, confidence: float) -> Known[V]:
+    return Known[V](
+        status="known", value=value, quote=quote, evidence=evidence, confidence=confidence
+    )
