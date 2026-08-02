@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import date
 from decimal import Decimal
+from enum import StrEnum
 from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, WithJsonSchema
@@ -45,6 +47,28 @@ class ContractExtraction(BaseModel):
     auto_renewal: Field[bool]
     liability_cap: Field[Money]
     data_processing_clause: Field[bool]
+
+
+class FieldKind(StrEnum):
+    """The comparison behaviour a field supports."""
+
+    TEXT = "text"
+    INTEGER = "integer"
+    DATE = "date"
+    BOOLEAN = "boolean"
+    MONEY = "money"
+
+
+FIELD_KINDS: Mapping[str, FieldKind] = {
+    "counterparty": FieldKind.TEXT,
+    "effective_date": FieldKind.DATE,
+    "termination_date": FieldKind.DATE,
+    "payment_terms_days": FieldKind.INTEGER,
+    "governing_law": FieldKind.TEXT,
+    "auto_renewal": FieldKind.BOOLEAN,
+    "liability_cap": FieldKind.MONEY,
+    "data_processing_clause": FieldKind.BOOLEAN,
+}
 
 
 def extraction_json_schema() -> dict[str, Any]:
