@@ -67,6 +67,12 @@ class AnthropicProvider:
 
         text = next((block.text for block in response.content if block.type == "text"), None)
         if text is None:
+            if response.stop_reason == "max_tokens":
+                raise ProviderError(
+                    f"the model hit the {request.max_tokens} token output limit before finishing, "
+                    f"so nothing usable came back. Constrained decoding consumes far more output "
+                    f"tokens than the visible JSON suggests; raise max_tokens."
+                )
             raise ProviderError(
                 f"response contained no text block; stop reason {response.stop_reason!r}"
             )
