@@ -44,14 +44,14 @@ def span(start: int = 0, end: int = 10) -> Span:
 def sample_extraction() -> ContractExtraction:
     """A fully populated result with one deliberately unknown field."""
     return ContractExtraction(
-        counterparty=known("Northwind Logistics Group Ltd.", span(0, 30), 0.95),
-        effective_date=known(date(2024, 3, 15), span(30, 43), 0.91),
-        termination_date=known(date(2027, 3, 14), span(43, 56), 0.88),
-        payment_terms_days=known(30, span(56, 70), 0.93),
-        governing_law=known("State of New York", span(70, 87), 0.97),
-        auto_renewal=known(False, span(87, 99), 0.85),
+        counterparty=known("Northwind Logistics Group Ltd.", "Northwind", span(0, 30), 0.95),
+        effective_date=known(date(2024, 3, 15), "15 March 2024", span(30, 43), 0.91),
+        termination_date=known(date(2027, 3, 14), "14 March 2027", span(43, 56), 0.88),
+        payment_terms_days=known(30, "thirty (30) days", span(56, 70), 0.93),
+        governing_law=known("State of New York", "State of New York", span(70, 87), 0.97),
+        auto_renewal=known(False, "shall not renew", span(87, 99), 0.85),
         liability_cap=unknown(UnknownReason.ABSENT, note="no limitation of liability clause"),
-        data_processing_clause=known(True, span(99, 120), 0.9),
+        data_processing_clause=known(True, "Schedule C", span(99, 120), 0.9),
     )
 
 
@@ -80,7 +80,7 @@ def conservative_pack() -> PolicyPack:
 def quoted[V](document: Document, quote: str, value: V, confidence: float = 0.95) -> Known[V]:
     """Build a field whose span really does point at `quote` in `document`."""
     start = document.text.index(quote)
-    return known(value, Span(start=start, end=start + len(quote)), confidence)
+    return known(value, quote, Span(start=start, end=start + len(quote)), confidence)
 
 
 @pytest.fixture

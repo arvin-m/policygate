@@ -133,7 +133,7 @@ def test_known_fields_survive_a_json_round_trip() -> None:
 
 
 def test_money_keeps_its_precision_through_json() -> None:
-    field = known(money("10000000.55", "SEK"), span(0, 20), 0.9)
+    field = known(money("10000000.55", "SEK"), "SEK 10,000,000.55", span(0, 20), 0.9)
     restored = Known[Money].model_validate_json(field.model_dump_json())
     assert restored.value.amount == Decimal("10000000.55")
     assert restored.value.currency == "SEK"
