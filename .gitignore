@@ -1,0 +1,33 @@
+# Secrets. Never commit a real .env.
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+build/
+dist/
+
+# Virtualenvs
+.venv/
+venv/
+
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local model and inference caches
+.ollama/
+models/
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+*:Zone.Identifier
