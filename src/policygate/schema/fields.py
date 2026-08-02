@@ -52,6 +52,9 @@ class UnknownReason(StrEnum):
     UNVERIFIED_SPAN = "unverified_span"
     """A value was proposed but its cited span did not match the document text."""
 
+    MALFORMED = "malformed"
+    """A value was proposed in a shape the field cannot hold."""
+
     LOW_CONFIDENCE = "low_confidence"
     """A value was proposed below the configured confidence floor."""
 
