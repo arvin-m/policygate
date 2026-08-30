@@ -2,19 +2,19 @@
 
 from __future__ import annotations
 
-from pathlib import Path
+from typing import BinaryIO
 
 import docx
 import pypdf
 
 
-def read_pdf(path: Path) -> list[str]:
-    reader = pypdf.PdfReader(path)
+def read_pdf(stream: BinaryIO) -> list[str]:
+    reader = pypdf.PdfReader(stream)
     return [page.extract_text() or "" for page in reader.pages]
 
 
-def read_docx(path: Path) -> list[str]:
-    document = docx.Document(str(path))
+def read_docx(stream: BinaryIO) -> list[str]:
+    document = docx.Document(stream)
 
     blocks = [paragraph.text for paragraph in document.paragraphs]
 
@@ -27,5 +27,5 @@ def read_docx(path: Path) -> list[str]:
     return ["\n".join(blocks)]
 
 
-def read_txt(path: Path) -> list[str]:
-    return [path.read_text(encoding="utf-8")]
+def read_txt(stream: BinaryIO) -> list[str]:
+    return [stream.read().decode("utf-8")]
