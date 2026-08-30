@@ -19,14 +19,16 @@ CREDENTIAL_VARS = ("ANTHROPIC_API_KEY", "OLLAMA_HOST", "POLICYGATE_MODEL_PROVIDE
 def offline_and_unauthenticated(monkeypatch: pytest.MonkeyPatch) -> None:
     """Make "the suite runs offline with no credentials" enforced rather than asserted."""
 
-    def refuse(*args: object, **kwargs: object) -> None:
+    def refuse(*args: object, **kwargs: object) -> object:
         raise RuntimeError(
-            "the test suite opened a network connection. Tests must run offline: inject a "
+            "the test suite tried to reach the network. Tests must run offline: inject a "
             "transport or a fake client instead of reaching a real service."
         )
 
-    monkeypatch.setattr(socket, "socket", refuse)
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(socket.socket, "connect_ex", refuse)
     monkeypatch.setattr(socket, "create_connection", refuse)
+    monkeypatch.setattr(socket, "getaddrinfo", refuse)
 
     for name in CREDENTIAL_VARS:
         monkeypatch.delenv(name, raising=False)
