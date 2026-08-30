@@ -31,3 +31,4 @@ models/
 .idea/
 .DS_Store
 *:Zone.Identifier
+var/
