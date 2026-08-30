@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}PolicyGate{% endblock %}</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="masthead">
+  <a class="wordmark" href="/">PolicyGate</a>
+  <nav>
+    <a href="/">Documents</a>
+    <a href="/review">Review queue</a>
+    <a href="/docs">API</a>
+  </nav>
+</header>
+<main>{% block content %}{% endblock %}</main>
+<footer>
+  Decisions come from a deterministic rules engine. The model extracts facts and never votes on
+  the outcome.
+</footer>
+</body>
+</html>

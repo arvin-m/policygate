@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ record.filename }}{% endblock %}
+{% block content %}
+
+<div class="doc-header">
+  <div>
+    <h1>{{ record.filename }}</h1>
+    <p class="muted mono">
+      {{ record.pack_id }}@{{ record.pack_version }} &middot; {{ record.model }} &middot;
+      checksum {{ record.checksum[:16] }} &middot; correlation {{ result.correlation_id[:12] }}
+    </p>
+  </div>
+  <span class="outcome outcome-{{ record.outcome.value }} outcome-large">{{ record.outcome.value }}</span>
+</div>
+
+<div class="split">
+  <section class="panel">
+    <h2>Source document</h2>
+    <p class="hint">Hover a highlight to see which field it supports.</p>
+    <div class="document" id="document">
+      {%- for segment in segments -%}
+        {%- if segment.is_evidence -%}
+          <mark class="evidence" data-fields="{{ segment.fields | join(' ') }}"
+                id="span-{{ segment.start }}-{{ segment.end }}"
+                title="{{ segment.fields | join(', ') | replace('_', ' ') }}">{{ segment.text }}</mark>
+        {%- else -%}
+          {{- segment.text -}}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Extracted values</h2>
+    <p class="hint">Click a value to jump to its source text.</p>
+    <dl class="fields">
+      {% for field in fields %}
+      <div class="field {% if not field.is_known %}field-unknown{% endif %}" data-field="{{ field.name }}">
+        <dt>{{ field.label }}</dt>
+        <dd>
+          {% if field.is_known %}
+            <a class="value" href="#span-{{ field.start }}-{{ field.end }}"
+               data-target="span-{{ field.start }}-{{ field.end }}">{{ field.value }}</a>
+            <span class="meta mono">
+              chars {{ field.start }}&ndash;{{ field.end }} &middot;
+              confidence {{ '%.2f' | format(field.confidence) }} &middot;
+              {{ verification[field.name].value if field.name in verification else 'n/a' }}
+            </span>
+            <blockquote>{{ field.quote }}</blockquote>
+          {% else %}
+            <span class="value unknown">unknown</span>
+            <span class="meta mono">{{ field.unknown_reason }}</span>
+          {% endif %}
+        </dd>
+      </div>
+      {% endfor %}
+    </dl>
+  </section>
+</div>
+
+<section class="panel findings">
+  <h2>Findings</h2>
+  <p class="hint">
+    Produced by the rules engine from the values above. No model is reachable from this path.
+  </p>
+  {% for finding in findings %}
+  <article class="finding finding-{{ finding.outcome.value }}">
+    <header>
+      <span class="outcome outcome-{{ finding.outcome.value }}">{{ finding.outcome.value }}</span>
+      <span class="rule mono">{{ finding.rule_id }}</span>
+      <span class="severity severity-{{ finding.severity.value }}">{{ finding.severity.value }}</span>
+    </header>
+    <p class="description">{{ finding.description }}</p>
+    <p class="reason">{{ finding.reason }}</p>
+    <details>
+      <summary>{{ finding.clause.clause_id }} &middot; {{ finding.clause.title }}
+        <span class="muted">({{ finding.clause.resolved_by }})</span></summary>
+      <blockquote>{{ finding.clause.text }}</blockquote>
+      {% if finding.evidence %}
+      <ul class="evidence-list">
+        {% for item in finding.evidence %}
+        <li>
+          <span class="mono">{{ item.field }}</span>:
+          {% if item.is_known %}{{ item.rendered_value }}{% else %}unknown ({{ item.unknown_reason.value }}){% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </details>
+  </article>
+  {% endfor %}
+</section>
+
+<script src="/static/highlight.js"></script>
+{% endblock %}
