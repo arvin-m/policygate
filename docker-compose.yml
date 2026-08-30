@@ -1,0 +1,14 @@
+services:
+  policygate:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Replays committed model responses, so `docker compose up` needs no key and no network.
+      POLICYGATE_MODEL_PROVIDER: recorded
+    volumes:
+      # Keeps decisions across restarts, so a rerun exercises the idempotency path.
+      - policygate-data:/app/var
+
+volumes:
+  policygate-data:
