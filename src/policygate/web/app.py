@@ -27,6 +27,22 @@ Every extracted value carries the character range it was drawn from, so a decisi
 back to the text that supports it.
 """
 
+TAGS = [
+    {
+        "name": "Service",
+        "description": "Liveness, and what this instance is currently holding.",
+    },
+    {
+        "name": "Documents",
+        "description": "Processed documents, their extracted fields and their findings.",
+    },
+    {
+        "name": "Queues",
+        "description": "Work held back from delivery: for a person, or for a retry.",
+    },
+]
+"""Grouping for the API reference."""
+
 SWAGGER_UI_VERSION = "5.32.15"
 """Pinned exactly rather than to a major range."""
 
@@ -42,6 +58,7 @@ def create_app(store: Store) -> FastAPI:
         title="PolicyGate",
         description=DESCRIPTION,
         version="0.1.0",
+        openapi_tags=TAGS,
         generate_unique_id_function=operation_id,
         # Replaced with a page carrying this application's own header. Redoc is dropped.
         docs_url=None,
@@ -64,11 +81,11 @@ def create_app(store: Store) -> FastAPI:
             context={"swagger_version": SWAGGER_UI_VERSION},
         )
 
-    @app.get("/health")
+    @app.get("/health", tags=["Service"])
     def health() -> dict[str, Any]:
         return {"status": "ok", "documents": len(store.documents())}
 
-    @app.get("/", response_class=HTMLResponse)
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     def index(request: Request) -> Any:
         return templates.TemplateResponse(
             request=request,
@@ -80,7 +97,7 @@ def create_app(store: Store) -> FastAPI:
             },
         )
 
-    @app.get("/documents/{key}", response_class=HTMLResponse)
+    @app.get("/documents/{key}", response_class=HTMLResponse, include_in_schema=False)
     def document_page(request: Request, key: str) -> Any:
         result = load_or_404(key)
         extraction = result.report.extraction
@@ -98,7 +115,7 @@ def create_app(store: Store) -> FastAPI:
             },
         )
 
-    @app.get("/review", response_class=HTMLResponse)
+    @app.get("/review", response_class=HTMLResponse, include_in_schema=False)
     def review_page(request: Request) -> Any:
         return templates.TemplateResponse(
             request=request,
@@ -106,7 +123,7 @@ def create_app(store: Store) -> FastAPI:
             context={"items": store.review_items()},
         )
 
-    @app.get("/api/documents")
+    @app.get("/api/documents", tags=["Documents"])
     def api_documents() -> list[dict[str, Any]]:
         """Every processed document, newest last."""
         return [
@@ -123,7 +140,7 @@ def create_app(store: Store) -> FastAPI:
             for record in store.documents()
         ]
 
-    @app.get("/api/documents/{key}")
+    @app.get("/api/documents/{key}", tags=["Documents"])
     def api_document(key: str) -> dict[str, Any]:
         """One document with its extracted fields, evidence spans, and findings."""
         result = load_or_404(key)
@@ -141,7 +158,7 @@ def create_app(store: Store) -> FastAPI:
             "findings": [finding.model_dump(mode="json") for finding in result.evaluation.findings],
         }
 
-    @app.get("/api/review")
+    @app.get("/api/review", tags=["Queues"])
     def api_review() -> list[dict[str, Any]]:
         """Documents held back from delivery because a person has to look."""
         return [
@@ -154,7 +171,7 @@ def create_app(store: Store) -> FastAPI:
             for item in store.review_items()
         ]
 
-    @app.get("/api/dead-letters")
+    @app.get("/api/dead-letters", tags=["Queues"])
     def api_dead_letters() -> list[dict[str, Any]]:
         """Deliveries that exhausted their retries or failed permanently."""
         return [
