@@ -163,9 +163,17 @@ mark.evidence.active { background: #ffd43b; box-shadow: 0 0 0 2px #f0a800; }
   background: var(--ink);
 }
 
-/* Swagger UI positions the copy and download controls absolutely over the bottom right of a
-   response body, so on a response long enough to scroll they sit on top of its last lines. The
-   padding gives them somewhere to be. */
-.swagger-mount .swagger-ui .highlight-code > .microlight { padding-bottom: 3rem; }
+/* Swagger UI positions the copy and download controls against `.highlight-code`, at the bottom
+   right, while the code itself scrolls inside `.microlight`. They therefore hover over whatever
+   line happens to be at the bottom of the viewport, and a response long enough to scroll spends
+   most of its length with two buttons sitting on the text.
+
+   Padding inside `.microlight` does not fix this: it is the scrolling element, so the clearance
+   only exists once the reader has scrolled to the very end. The wrapper is extended instead, and
+   the controls are moved down into the strip that creates, which puts them below the code at every
+   scroll position rather than on top of it. */
+.swagger-mount .swagger-ui .highlight-code { padding-bottom: 2.75rem; }
+.swagger-mount .swagger-ui .highlight-code > .copy-to-clipboard,
+.swagger-mount .swagger-ui .highlight-code > .download-contents { bottom: 0; }
 
 .swagger-mount { margin-top: 1.5rem; }
