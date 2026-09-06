@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi import Path as PathParam
 from fastapi.responses import HTMLResponse
 from fastapi.routing import APIRoute
 from fastapi.staticfiles import StaticFiles
@@ -45,6 +46,22 @@ TAGS = [
 
 SWAGGER_UI_VERSION = "5.32.15"
 """Pinned exactly rather than to a major range."""
+
+
+EXAMPLE_KEY = "5d7c6be90174cfc62663fcae7f11ef62b5a187ad2d1f35d9857e5dbf45aee2c4"
+"""A key from the bundled corpus, so the reference is usable without a prior call."""
+
+DocumentKey = Annotated[
+    str,
+    PathParam(
+        description=(
+            "Idempotency key of a processed document, as listed by `/api/documents`. "
+            "It is a sha256 over the document checksum, the policy pack id, and the pack "
+            "version, so the same contract judged under a different policy is a different key."
+        ),
+        examples=[EXAMPLE_KEY],
+    ),
+]
 
 
 def operation_id(route: APIRoute) -> str:
@@ -141,7 +158,7 @@ def create_app(store: Store) -> FastAPI:
         ]
 
     @app.get("/api/documents/{key}", tags=["Documents"])
-    def api_document(key: str) -> dict[str, Any]:
+    def api_document(key: DocumentKey) -> dict[str, Any]:
         """One document with its extracted fields, evidence spans, and findings."""
         result = load_or_404(key)
         return {
