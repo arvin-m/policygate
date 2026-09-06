@@ -163,4 +163,9 @@ mark.evidence.active { background: #ffd43b; box-shadow: 0 0 0 2px #f0a800; }
   background: var(--ink);
 }
 
+/* Swagger UI positions the copy and download controls absolutely over the bottom right of a
+   response body, so on a response long enough to scroll they sit on top of its last lines. The
+   padding gives them somewhere to be. */
+.swagger-mount .swagger-ui .highlight-code > .microlight { padding-bottom: 3rem; }
+
 .swagger-mount { margin-top: 1.5rem; }

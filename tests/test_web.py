@@ -6,12 +6,15 @@ from collections.abc import Iterator
 import pytest
 from fastapi.testclient import TestClient
 
-from conftest import CONTRACTS
-from policygate.parsing import Document
+from conftest import CONTRACTS, POLICIES
+from policygate.parsing import Document, parse
+from policygate.policy.pack import load_pack
 from policygate.routing import Store
+from policygate.routing.envelope import idempotency_key
 from policygate.schema import ContractExtraction, Span
 from policygate.schema.fields import is_known
 from policygate.web import cited_spans, create_app, segment_text
+from policygate.web.app import EXAMPLE_KEY
 from policygate.web.presenters import field_views, render_value
 from test_routing import MemorySource, ScriptedProvider, build_router
 
@@ -213,6 +216,38 @@ def test_the_html_pages_are_not_in_the_api_reference() -> None:
     for path in ("/", "/documents/{key}", "/review", "/docs"):
         assert path not in schema["paths"]
     assert all(path == "/health" or path.startswith("/api/") for path in schema["paths"])
+
+
+def test_the_documented_example_key_resolves_against_the_bundled_corpus() -> None:
+    """The reference offers a key a reader can paste. It has to still be a real one."""
+    document = parse(CONTRACTS / "01-northwind-logistics.pdf")
+    pack = load_pack(POLICIES / "packs" / "standard.yaml")
+
+    assert idempotency_key(document.checksum, pack.id, pack.version) == EXAMPLE_KEY
+
+
+def test_the_key_parameter_is_described_and_carries_an_example() -> None:
+    """An unlabelled required field is a dead end for anyone trying the endpoint."""
+    schema = TestClient(create_app(Store(":memory:"))).get("/openapi.json").json()
+
+    key = schema["paths"]["/api/documents/{key}"]["get"]["parameters"][0]
+    assert key["name"] == "key"
+    assert "sha256" in key["schema"]["description"]
+    assert key["schema"]["examples"] == [EXAMPLE_KEY]
+
+
+def test_every_response_is_a_named_schema_rather_than_a_bare_object() -> None:
+    """A handler returning `dict[str, Any]` documents its path and not its payload."""
+    schema = TestClient(create_app(Store(":memory:"))).get("/openapi.json").json()
+
+    for path, methods in schema["paths"].items():
+        body = methods["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+        named = body.get("$ref") or body.get("items", {}).get("$ref")
+        assert named, f"{path} returns an undescribed object"
+
+    # The evidence model is the part worth publishing: a value with a span, or an explicit unknown.
+    for component in ("Span", "Unknown", "UnknownReason", "Verification", "Finding"):
+        assert component in schema["components"]["schemas"]
 
 
 def test_every_endpoint_is_grouped_under_a_named_tag() -> None:
