@@ -206,6 +206,14 @@ def test_the_openapi_schema_is_served(client: TestClient) -> None:
         assert path in schema["paths"]
 
 
+def test_operation_ids_are_named_for_their_endpoint(client: TestClient) -> None:
+    """A client generator turns these into method names."""
+    schema = client.get("/openapi.json").json()
+
+    assert schema["paths"]["/health"]["get"]["operationId"] == "health"
+    assert schema["paths"]["/api/documents"]["get"]["operationId"] == "api_documents"
+
+
 def test_the_api_page_is_served_inside_the_application(client: TestClient) -> None:
     """The API page is reached from the nav, so it has to offer a way back."""
     page = client.get("/docs")

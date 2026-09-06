@@ -7,6 +7,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
+from fastapi.routing import APIRoute
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -30,12 +31,18 @@ SWAGGER_UI_VERSION = "5.32.15"
 """Pinned exactly rather than to a major range."""
 
 
+def operation_id(route: APIRoute) -> str:
+    """Name an endpoint by its function alone."""
+    return route.name
+
+
 def create_app(store: Store) -> FastAPI:
     """Build the application around an already-open store."""
     app = FastAPI(
         title="PolicyGate",
         description=DESCRIPTION,
         version="0.1.0",
+        generate_unique_id_function=operation_id,
         # Replaced with a page carrying this application's own header. Redoc is dropped.
         docs_url=None,
         redoc_url=None,
