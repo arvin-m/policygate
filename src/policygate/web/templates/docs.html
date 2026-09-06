@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}API - PolicyGate{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@{{ swagger_version }}/swagger-ui.css">
+{% endblock %}
+
+{% block content %}
+<h1>API</h1>
+<p class="lede">
+  Every endpoint here is live. Expand one and press Execute to call this instance and read its real
+  response. The machine-readable description a client generator needs is at
+  <a href="/openapi.json">/openapi.json</a>, generated from the same models the code uses, so it
+  cannot drift from what the service actually returns.
+</p>
+
+<div id="swagger-ui" class="swagger-mount"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@{{ swagger_version }}/swagger-ui-bundle.js"></script>
+<script>
+  // BaseLayout rather than the standalone preset: the standalone layout draws its own header with
+  // a spec URL box, which would sit under this page's masthead and read as a second application.
+  SwaggerUIBundle({
+    url: "/openapi.json",
+    dom_id: "#swagger-ui",
+    presets: [SwaggerUIBundle.presets.apis],
+    layout: "BaseLayout",
+    deepLinking: true,
+    docExpansion: "list",
+  });
+</script>
+{% endblock %}

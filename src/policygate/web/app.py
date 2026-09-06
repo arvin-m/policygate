@@ -26,10 +26,20 @@ Every extracted value carries the character range it was drawn from, so a decisi
 back to the text that supports it.
 """
 
+SWAGGER_UI_VERSION = "5.32.15"
+"""Pinned exactly rather than to a major range."""
+
 
 def create_app(store: Store) -> FastAPI:
     """Build the application around an already-open store."""
-    app = FastAPI(title="PolicyGate", description=DESCRIPTION, version="0.1.0")
+    app = FastAPI(
+        title="PolicyGate",
+        description=DESCRIPTION,
+        version="0.1.0",
+        # Replaced with a page carrying this application's own header. Redoc is dropped.
+        docs_url=None,
+        redoc_url=None,
+    )
     templates = Jinja2Templates(directory=str(TEMPLATES))
     app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
 
@@ -38,6 +48,14 @@ def create_app(store: Store) -> FastAPI:
         if result is None:
             raise HTTPException(status_code=404, detail=f"no document with key {key}")
         return result
+
+    @app.get("/docs", response_class=HTMLResponse, include_in_schema=False)
+    def docs(request: Request) -> Any:
+        return templates.TemplateResponse(
+            request=request,
+            name="docs.html",
+            context={"swagger_version": SWAGGER_UI_VERSION},
+        )
 
     @app.get("/health")
     def health() -> dict[str, Any]:

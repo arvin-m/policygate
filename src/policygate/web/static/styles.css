@@ -139,3 +139,25 @@ mark.evidence.active { background: #ffd43b; box-shadow: 0 0 0 2px #f0a800; }
   color: var(--ink-soft); font-size: 0.86rem;
 }
 .evidence-list { margin: 0.5rem 0 0; padding-left: 1.1rem; color: var(--ink-soft); font-size: 0.85rem; }
+
+/* Swagger UI is third-party markup mounted inside this page rather than served on its own. These
+   rules are the minimum needed to stop it reading as a different site: they hide the header block
+   it draws for itself, which would repeat the masthead and the page heading, and they settle one
+   control it renders tight against the expand arrow. Everything else is left to Swagger UI, on
+   purpose. The version it loads is pinned exactly, because these selectors are its internals and a
+   floating version could move them without a commit here. */
+.swagger-mount .swagger-ui .info,
+.swagger-mount .swagger-ui .information-container { display: none; }
+
+.swagger-mount .swagger-ui .opblock-summary .view-line-link.copy-to-clipboard {
+  margin-right: 0.85rem;
+  background: var(--ink-faint);
+  opacity: 0.5;
+  transition: opacity 0.15s ease;
+}
+.swagger-mount .swagger-ui .opblock-summary:hover .view-line-link.copy-to-clipboard,
+.swagger-mount .swagger-ui .opblock-summary .view-line-link.copy-to-clipboard:hover {
+  opacity: 1;
+}
+
+.swagger-mount { margin-top: 1.5rem; }
