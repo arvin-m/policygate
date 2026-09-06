@@ -149,15 +149,18 @@ mark.evidence.active { background: #ffd43b; box-shadow: 0 0 0 2px #f0a800; }
 .swagger-mount .swagger-ui .info,
 .swagger-mount .swagger-ui .information-container { display: none; }
 
+/* The control copies a link to the endpoint. Swagger UI draws it as a white glyph that only gets
+   its background on hover, so at rest it is a pale shape on a pale row, crowded against the expand
+   arrow. Given a solid dark background it reads as the button it is, and the extra margin stops it
+   colliding with the arrow. */
 .swagger-mount .swagger-ui .opblock-summary .view-line-link.copy-to-clipboard {
-  margin-right: 0.85rem;
-  background: var(--ink-faint);
-  opacity: 0.5;
-  transition: opacity 0.15s ease;
-}
-.swagger-mount .swagger-ui .opblock-summary:hover .view-line-link.copy-to-clipboard,
-.swagger-mount .swagger-ui .opblock-summary .view-line-link.copy-to-clipboard:hover {
+  margin-right: 0.9rem;
+  background: var(--ink-soft);
+  border-radius: 4px;
   opacity: 1;
+}
+.swagger-mount .swagger-ui .opblock-summary .view-line-link.copy-to-clipboard:hover {
+  background: var(--ink);
 }
 
 .swagger-mount { margin-top: 1.5rem; }
