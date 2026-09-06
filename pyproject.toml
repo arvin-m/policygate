@@ -59,6 +59,11 @@ warn_unreachable = true
 # Findings are only trustworthy if every field carries a declared type, so an untyped
 # definition anywhere in the extraction or rules path is an error rather than a warning.
 disallow_untyped_defs = true
+# python-docx ships py.typed but leaves the return type off some methods, so calling one from
+# annotated code is reported as an untyped call. Excluding the library says that plainly, in one
+# place, rather than scattering suppressions at each call site. It exempts the library's own
+# annotations, never this project's.
+untyped_calls_exclude = ["docx"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
