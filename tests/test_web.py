@@ -206,6 +206,29 @@ def test_the_openapi_schema_is_served(client: TestClient) -> None:
         assert path in schema["paths"]
 
 
+def test_operation_ids_are_named_for_their_endpoint(client: TestClient) -> None:
+    """A client generator turns these into method names."""
+    schema = client.get("/openapi.json").json()
+
+    assert schema["paths"]["/health"]["get"]["operationId"] == "health"
+    assert schema["paths"]["/api/documents"]["get"]["operationId"] == "api_documents"
+
+
+def test_the_api_page_is_served_inside_the_application(client: TestClient) -> None:
+    """The API page is reached from the nav, so it has to offer a way back."""
+    page = client.get("/docs")
+
+    assert page.status_code == 200
+    assert 'class="masthead"' in page.text
+    assert 'href="/review"' in page.text
+    assert "swagger-ui-dist@" in page.text
+
+
+def test_the_unheadered_second_docs_page_is_not_served(client: TestClient) -> None:
+    """Redoc would be the same content again with no way back, so it is switched off."""
+    assert client.get("/redoc").status_code == 404
+
+
 def test_the_review_queue_is_empty_for_a_clean_document(client: TestClient) -> None:
     assert client.get("/api/review").json() == []
     assert client.get("/api/dead-letters").json() == []
