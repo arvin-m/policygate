@@ -15,6 +15,13 @@ from fastapi.templating import Jinja2Templates
 from policygate.routing.store import Store
 from policygate.web.highlight import cited_spans, segment_text
 from policygate.web.presenters import field_views
+from policygate.web.schemas import (
+    DeadLetterEntry,
+    DocumentDetail,
+    DocumentSummary,
+    Health,
+    ReviewEntry,
+)
 
 HERE = Path(__file__).resolve().parent
 TEMPLATES = HERE / "templates"
@@ -99,8 +106,8 @@ def create_app(store: Store) -> FastAPI:
         )
 
     @app.get("/health", tags=["Service"])
-    def health() -> dict[str, Any]:
-        return {"status": "ok", "documents": len(store.documents())}
+    def health() -> Health:
+        return Health(status="ok", documents=len(store.documents()))
 
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     def index(request: Request) -> Any:
@@ -141,65 +148,63 @@ def create_app(store: Store) -> FastAPI:
         )
 
     @app.get("/api/documents", tags=["Documents"])
-    def api_documents() -> list[dict[str, Any]]:
+    def api_documents() -> list[DocumentSummary]:
         """Every processed document, newest last."""
         return [
-            {
-                "idempotency_key": record.idempotency_key,
-                "filename": record.filename,
-                "source": record.source_name,
-                "outcome": record.outcome.value,
-                "needs_review": record.needs_review,
-                "model": record.model,
-                "pack": f"{record.pack_id}@{record.pack_version}",
-                "processed_at": record.processed_at,
-            }
+            DocumentSummary(
+                idempotency_key=record.idempotency_key,
+                filename=record.filename,
+                source=record.source_name,
+                outcome=record.outcome,
+                needs_review=record.needs_review,
+                model=record.model,
+                pack=f"{record.pack_id}@{record.pack_version}",
+                processed_at=record.processed_at,
+            )
             for record in store.documents()
         ]
 
     @app.get("/api/documents/{key}", tags=["Documents"])
-    def api_document(key: DocumentKey) -> dict[str, Any]:
+    def api_document(key: DocumentKey) -> DocumentDetail:
         """One document with its extracted fields, evidence spans, and findings."""
         result = load_or_404(key)
-        return {
-            "idempotency_key": result.idempotency_key,
-            "correlation_id": result.correlation_id,
-            "filename": result.inbound.filename,
-            "document_checksum": result.document.checksum,
-            "outcome": result.outcome.value,
-            "needs_review": result.needs_review,
-            "extraction": result.report.extraction.model_dump(mode="json"),
-            "verification": {
-                name: outcome.value for name, outcome in result.report.verification.items()
-            },
-            "findings": [finding.model_dump(mode="json") for finding in result.evaluation.findings],
-        }
+        return DocumentDetail(
+            idempotency_key=result.idempotency_key,
+            correlation_id=result.correlation_id,
+            filename=result.inbound.filename,
+            document_checksum=result.document.checksum,
+            outcome=result.outcome,
+            needs_review=result.needs_review,
+            extraction=result.report.extraction,
+            verification=dict(result.report.verification),
+            findings=list(result.evaluation.findings),
+        )
 
     @app.get("/api/review", tags=["Queues"])
-    def api_review() -> list[dict[str, Any]]:
+    def api_review() -> list[ReviewEntry]:
         """Documents held back from delivery because a person has to look."""
         return [
-            {
-                "idempotency_key": item.idempotency_key,
-                "filename": item.filename,
-                "reason": item.reason,
-                "queued_at": item.queued_at,
-            }
+            ReviewEntry(
+                idempotency_key=item.idempotency_key,
+                filename=item.filename,
+                reason=item.reason,
+                queued_at=item.queued_at,
+            )
             for item in store.review_items()
         ]
 
     @app.get("/api/dead-letters", tags=["Queues"])
-    def api_dead_letters() -> list[dict[str, Any]]:
+    def api_dead_letters() -> list[DeadLetterEntry]:
         """Deliveries that exhausted their retries or failed permanently."""
         return [
-            {
-                "idempotency_key": letter.idempotency_key,
-                "destination": letter.destination,
-                "attempts": letter.attempts,
-                "failure": letter.failure,
-                "reason": letter.reason,
-                "failed_at": letter.failed_at,
-            }
+            DeadLetterEntry(
+                idempotency_key=letter.idempotency_key,
+                destination=letter.destination,
+                attempts=letter.attempts,
+                failure=letter.failure,
+                reason=letter.reason,
+                failed_at=letter.failed_at,
+            )
             for letter in store.dead_letters()
         ]
 

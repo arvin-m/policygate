@@ -236,6 +236,20 @@ def test_the_key_parameter_is_described_and_carries_an_example() -> None:
     assert key["schema"]["examples"] == [EXAMPLE_KEY]
 
 
+def test_every_response_is_a_named_schema_rather_than_a_bare_object() -> None:
+    """A handler returning `dict[str, Any]` documents its path and not its payload."""
+    schema = TestClient(create_app(Store(":memory:"))).get("/openapi.json").json()
+
+    for path, methods in schema["paths"].items():
+        body = methods["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+        named = body.get("$ref") or body.get("items", {}).get("$ref")
+        assert named, f"{path} returns an undescribed object"
+
+    # The evidence model is the part worth publishing: a value with a span, or an explicit unknown.
+    for component in ("Span", "Unknown", "UnknownReason", "Verification", "Finding"):
+        assert component in schema["components"]["schemas"]
+
+
 def test_every_endpoint_is_grouped_under_a_named_tag() -> None:
     """Untagged endpoints collect under a heading called `default`, which names nothing."""
     schema = TestClient(create_app(Store(":memory:"))).get("/openapi.json").json()
