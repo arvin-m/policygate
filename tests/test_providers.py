@@ -42,11 +42,26 @@ def request(prompt: str = "Extract the terms.", checksum: str = "abc123") -> Mod
 
 def test_the_offline_guard_actually_refuses_a_connection() -> None:
     """The suite claims to run without a network. This is what makes that claim checkable."""
-    with pytest.raises(RuntimeError, match="opened a network connection"):
+    with pytest.raises(RuntimeError, match="reach the network"):
         socket.create_connection(("example.com", 80))
 
-    with pytest.raises(RuntimeError, match="opened a network connection"):
-        socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    with pytest.raises(RuntimeError, match="reach the network"):
+        socket.getaddrinfo("example.com", 80)
+
+    with pytest.raises(RuntimeError, match="reach the network"):
+        socket.socket(socket.AF_INET, socket.SOCK_STREAM).connect(("93.184.216.34", 80))
+
+    # The one that would actually happen by accident: a client library reaching a live service.
+    with pytest.raises(Exception, match="reach the network"):
+        httpx.get("http://example.com", timeout=1.0)
+
+
+def test_a_socket_pair_is_still_allowed_so_an_event_loop_can_run() -> None:
+    """The guard must not be so broad that it forces whole categories of test to be skipped."""
+    left, right = socket.socketpair()
+    with left, right:
+        left.send(b"ping")
+        assert right.recv(4) == b"ping"
 
 
 def test_exported_credentials_are_cleared_before_a_test_runs() -> None:

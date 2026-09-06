@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Processed documents</h1>
+<p class="lede">
+  Each row is one contract judged under one policy pack. Open a document to see every extracted
+  value anchored to the text it came from.
+</p>
+
+{% if review_count or dead_letters %}
+<div class="alerts">
+  {% if review_count %}
+  <a class="alert alert-review" href="/review">
+    <strong>{{ review_count }}</strong> awaiting review, held back from delivery
+  </a>
+  {% endif %}
+  {% if dead_letters %}
+  <span class="alert alert-dead">
+    <strong>{{ dead_letters | length }}</strong> undelivered after retries
+  </span>
+  {% endif %}
+</div>
+{% endif %}
+
+<table>
+  <thead>
+    <tr><th>Document</th><th>Source</th><th>Outcome</th><th>Policy</th><th>Model</th></tr>
+  </thead>
+  <tbody>
+  {% for document in documents %}
+    <tr>
+      <td><a href="/documents/{{ document.idempotency_key }}">{{ document.filename }}</a></td>
+      <td class="muted">{{ document.source_name }}</td>
+      <td><span class="outcome outcome-{{ document.outcome.value }}">{{ document.outcome.value }}</span></td>
+      <td class="muted">{{ document.pack_id }}@{{ document.pack_version }}</td>
+      <td class="muted">{{ document.model }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">Nothing processed yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

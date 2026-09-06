@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Review queue{% endblock %}
+{% block content %}
+<h1>Review queue</h1>
+<p class="lede">
+  These documents were not delivered. Either a value could not be verified against the source, or
+  a rule could not be decided from what was readable. Both mean the system does not know the
+  answer, which is a different thing from the answer being no.
+</p>
+
+<table>
+  <thead><tr><th>Document</th><th>Why</th><th>Queued</th></tr></thead>
+  <tbody>
+  {% for item in items %}
+    <tr>
+      <td><a href="/documents/{{ item.idempotency_key }}">{{ item.filename }}</a></td>
+      <td>{{ item.reason }}</td>
+      <td class="muted">{{ item.queued_at[:19] }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="3" class="muted">Nothing is waiting on a person.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

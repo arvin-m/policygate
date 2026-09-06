@@ -26,3 +26,42 @@ jobs:
       # Runs against committed fixtures. Fails below the floors in evaluation/thresholds.yaml.
       - name: Evaluate extraction quality
         run: make eval
+
+  # Verifies the image builds and the running container reports healthy.
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the image
+        run: docker build -t policygate:ci .
+
+      - name: Start it and wait for it to become healthy
+        run: |
+          docker run -d --name policygate -p 8000:8000 policygate:ci
+          for attempt in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8000/health > /dev/null; then
+              echo "healthy after ${attempt} attempts"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "the container never became healthy"
+          docker logs policygate
+          exit 1
+
+      - name: Check it processed the corpus and serves the views
+        run: |
+          test "$(curl -sf http://127.0.0.1:8000/health | python3 -c 'import sys,json; print(json.load(sys.stdin)["documents"])')" = "6"
+          curl -sf http://127.0.0.1:8000/ > /dev/null
+          curl -sf http://127.0.0.1:8000/review > /dev/null
+          curl -sf http://127.0.0.1:8000/openapi.json > /dev/null
+
+      - name: A second start delivers nothing new
+        run: |
+          docker restart policygate
+          for attempt in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/health > /dev/null && break
+            sleep 2
+          done
+          docker logs policygate 2>&1 | grep -q 'duplicates=6'

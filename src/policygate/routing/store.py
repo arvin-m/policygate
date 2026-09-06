@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from collections.abc import Iterator, Sequence
 from contextlib import closing
 from dataclasses import dataclass
@@ -146,13 +147,17 @@ class Store:
     """SQLite-backed record of everything the router has processed."""
 
     def __init__(self, path: Path | str = ":memory:") -> None:
-        self._connection = sqlite3.connect(path, isolation_level=None)
+        # One shared connection under a lock: an in-memory database is private to its connection.
+        self._connection = sqlite3.connect(path, isolation_level=None, check_same_thread=False)
         self._connection.row_factory = sqlite3.Row
-        self._connection.execute("PRAGMA foreign_keys = ON")
-        self._connection.executescript(SCHEMA)
+        self._lock = threading.RLock()
+        with self._lock:
+            self._connection.execute("PRAGMA foreign_keys = ON")
+            self._connection.executescript(SCHEMA)
 
     def close(self) -> None:
-        self._connection.close()
+        with self._lock:
+            self._connection.close()
 
     def __enter__(self) -> Self:
         return self
@@ -166,7 +171,7 @@ class Store:
         self.close()
 
     def _query(self, sql: str, parameters: Sequence[Any] = ()) -> list[sqlite3.Row]:
-        with closing(self._connection.execute(sql, parameters)) as cursor:
+        with self._lock, closing(self._connection.execute(sql, parameters)) as cursor:
             return cursor.fetchall()
 
     def has(self, key: str) -> bool:
@@ -178,7 +183,7 @@ class Store:
             return False
 
         stamp = (processed_at or now_utc()).isoformat()
-        with self._connection:
+        with self._lock, self._connection:
             self._connection.execute(
                 """
                 INSERT INTO documents (
@@ -241,7 +246,7 @@ class Store:
         )
 
     def mark_delivered(self, key: str, destination: str, attempts: int) -> None:
-        with self._connection:
+        with self._lock, self._connection:
             self._connection.execute(
                 """
                 INSERT OR IGNORE INTO deliveries (
@@ -252,7 +257,7 @@ class Store:
             )
 
     def enqueue_review(self, key: str, reason: str) -> None:
-        with self._connection:
+        with self._lock, self._connection:
             self._connection.execute(
                 """
                 INSERT OR IGNORE INTO review_queue (idempotency_key, reason, queued_at)
@@ -262,7 +267,7 @@ class Store:
             )
 
     def resolve_review(self, key: str) -> None:
-        with self._connection:
+        with self._lock, self._connection:
             self._connection.execute(
                 "UPDATE review_queue SET resolved_at = ? WHERE idempotency_key = ?",
                 (now_utc().isoformat(), key),
@@ -271,7 +276,7 @@ class Store:
     def dead_letter(
         self, key: str, destination: str, attempts: int, failure: str, reason: str
     ) -> None:
-        with self._connection:
+        with self._lock, self._connection:
             self._connection.execute(
                 """
                 INSERT INTO dead_letters (
@@ -289,7 +294,7 @@ class Store:
 
     def clear_dead_letter(self, key: str, destination: str) -> None:
         """Called when a replay of a dead-lettered delivery finally succeeds."""
-        with self._connection:
+        with self._lock, self._connection:
             self._connection.execute(
                 "DELETE FROM dead_letters WHERE idempotency_key = ? AND destination = ?",
                 (key, destination),

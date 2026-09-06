@@ -1,0 +1,20 @@
+# Blueprint for the hosted instance.
+services:
+  - name: policygate
+    type: web
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    # The instance sleeps after 15 minutes of no traffic and takes about a minute to wake.
+    # The health check lets the platform tell "starting" from "failed to start".
+    healthCheckPath: /health
+    envVars:
+      # The instance replays committed model responses. No key is configured and none is needed.
+      - key: POLICYGATE_MODEL_PROVIDER
+        value: recorded
+      - key: POLICYGATE_DATABASE
+        # This plan has no persistent disk and loses local files on redeploy. That is
+        # correct here rather than a limitation worked around: the corpus is re-ingested from
+        # recorded fixtures at startup, so every deploy begins from a known state.
+        value: /app/var/policygate.db
