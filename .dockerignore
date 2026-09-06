@@ -1,3 +1,10 @@
+# Secrets, mirroring .gitignore. Nothing here is copied into the image today, since the Dockerfile
+# names its sources explicitly. The exclusion is what keeps that true: a build context that carries
+# a real .env is one COPY away from shipping a key in a layer, and layers outlive the file.
+.env
+.env.*
+!.env.example
+
 .git
 .github
 .venv
