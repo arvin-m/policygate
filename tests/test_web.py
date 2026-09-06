@@ -206,6 +206,26 @@ def test_the_openapi_schema_is_served(client: TestClient) -> None:
         assert path in schema["paths"]
 
 
+def test_the_html_pages_are_not_in_the_api_reference() -> None:
+    """The reference describes the machine-readable surface, not the application's own pages."""
+    schema = TestClient(create_app(Store(":memory:"))).get("/openapi.json").json()
+
+    for path in ("/", "/documents/{key}", "/review", "/docs"):
+        assert path not in schema["paths"]
+    assert all(path == "/health" or path.startswith("/api/") for path in schema["paths"])
+
+
+def test_every_endpoint_is_grouped_under_a_named_tag() -> None:
+    """Untagged endpoints collect under a heading called `default`, which names nothing."""
+    schema = TestClient(create_app(Store(":memory:"))).get("/openapi.json").json()
+
+    named = {tag["name"] for tag in schema["tags"]}
+    for path, methods in schema["paths"].items():
+        tags = methods["get"].get("tags", [])
+        assert tags, f"{path} has no tag"
+        assert set(tags) <= named, f"{path} uses a tag that is not described"
+
+
 def test_operation_ids_are_named_for_their_endpoint(client: TestClient) -> None:
     """A client generator turns these into method names."""
     schema = client.get("/openapi.json").json()
