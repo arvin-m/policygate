@@ -1,4 +1,4 @@
-"""The README is the only thing most readers will open, so its claims are tested like code."""
+"""The prose a reader reaches is tested like code, because most readers open nothing else."""
 
 import re
 from pathlib import Path
@@ -67,6 +67,53 @@ def test_the_entrypoint_only_uses_variables_the_container_defines() -> None:
     assert defined, "no ENV names parsed out of the Dockerfile; the parsing is wrong, not the file"
     for name in required - defaulted:
         assert name in defined, f"the entrypoint requires ${name}, which the Dockerfile never sets"
+
+
+# Phrases about what hosting this costs, rather than what the software does.
+HOSTING_COST_FRAMING = (
+    "no money",
+    "free tier",
+    "free plan",
+    "free instance",
+    "free to run",
+    "free of charge",
+    "at no cost",
+    "costs you nothing",
+    "without paying",
+)
+
+READER_FACING = (
+    README,
+    ROOT / "policies" / "README.md",
+    ROOT / "samples" / "README.md",
+    ROOT / ".env.example",
+    ROOT / "render.yaml",
+    ROOT / "docker-compose.yml",
+    ENTRYPOINT,
+)
+
+
+def prose_a_reader_reaches() -> list[tuple[Path, str]]:
+    """Every file whose words are read by someone who never runs the code."""
+    files = list(READER_FACING)
+    for directory in SOURCE_DIRS:
+        files.extend(sorted(directory.rglob("*.py")))
+
+    return [(path, path.read_text(encoding="utf-8")) for path in files]
+
+
+def test_no_reader_facing_prose_describes_what_hosting_it_costs() -> None:
+    documents = prose_a_reader_reaches()
+
+    assert len(documents) > 40, "the file sweep is finding almost nothing; the paths are wrong"
+
+    for path, text in documents:
+        lowered = text.lower()
+        for phrase in HOSTING_COST_FRAMING:
+            assert phrase not in lowered, (
+                f"{path.relative_to(ROOT)} contains {phrase!r}, which describes a hosting "
+                f"arrangement rather than the software"
+            )
 
 
 def test_the_readme_reads_as_a_finished_repository() -> None:

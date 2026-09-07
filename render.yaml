@@ -14,7 +14,5 @@ services:
       - key: POLICYGATE_MODEL_PROVIDER
         value: recorded
       - key: POLICYGATE_DATABASE
-        # This plan has no persistent disk and loses local files on redeploy. That is
-        # correct here rather than a limitation worked around: the corpus is re-ingested from
-        # recorded fixtures at startup, so every deploy begins from a known state.
+        # This plan has no persistent disk. The corpus is re-ingested from fixtures at startup.
         value: /app/var/policygate.db
