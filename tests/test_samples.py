@@ -2,8 +2,15 @@
 
 from pathlib import Path
 
+import pytest
+
 from conftest import CONTRACTS
+from policygate.extraction import extract
 from policygate.parsing import parse
+from policygate.providers import FixtureStore, RecordedProvider
+from policygate.providers.base import FixtureMissError
+
+FIXTURES = CONTRACTS.parent.parent / "fixtures" / "model"
 
 
 def test_the_corpus_is_large_enough_to_be_worth_measuring(contract_paths: list[Path]) -> None:
@@ -44,3 +51,15 @@ def test_the_corpus_spans_several_currencies_and_jurisdictions(contract_paths: l
         assert currency in corpus
     for jurisdiction in ("New York", "Massachusetts", "Belgian", "Germany", "England", "Sweden"):
         assert jurisdiction in corpus
+
+
+def test_every_sample_has_a_recorded_response_for_the_current_request(
+    contract_paths: list[Path],
+) -> None:
+    """A change to the schema or prompt that orphans the recorded responses fails here."""
+    provider = RecordedProvider(FixtureStore(FIXTURES))
+    for path in contract_paths:
+        try:
+            extract(parse(path), provider)
+        except FixtureMissError as exc:
+            pytest.fail(f"{path.name}: {exc}")
