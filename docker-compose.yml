@@ -2,7 +2,7 @@ services:
   policygate:
     build: .
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       # Replays committed model responses, so `docker compose up` needs no key and no network.
       POLICYGATE_MODEL_PROVIDER: recorded
